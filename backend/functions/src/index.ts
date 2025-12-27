@@ -665,12 +665,12 @@ app.post("/audit/summary", async (req, res) => {
               Object.keys(filteredAudits).length
             } issues that may affect users with disabilities. These are common and can be fixed to improve usability for everyone.`;
 
-      for (const auditId of accessibilityAuditIds) {
-        const audit = lhr.audits[auditId];
-        if (!audit || audit.score !== 0) continue;
+      // for (const auditId of accessibilityAuditIds) {
+      //   const audit = lhr.audits[auditId];
+      //   if (!audit || audit.score !== 0) continue;
 
-        ownerSummary += filteredAudits[auditId].title + "\n";
-      }
+      //   ownerSummary += filteredAudits[auditId].title + "\n";
+      // }
 
       // ---------- Persist ----------
       await docRef.set(

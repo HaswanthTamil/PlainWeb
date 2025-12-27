@@ -447,12 +447,7 @@ app.post("/audit/filtered", async (req, res) => {
         // Store minimal record in Firestore
         await db.collection("audits").add({
             url: normalizedUrl,
-            score: accessibilityAuditIds.size === 0
-                ? 100
-                : Math.round(((accessibilityAuditIds.size -
-                    Object.keys(filteredAudits).length) /
-                    accessibilityAuditIds.size) *
-                    100),
+            score: Math.round((lhr.categories.accessibility.score ?? 0) * 100),
             status: "completed",
             timestamp: firestore_1.FieldValue.serverTimestamp(),
             audits: auditsString, // ✅ store as string
@@ -572,24 +567,17 @@ app.post("/audit/summary", async (req, res) => {
                 };
             }
             // ---------- Score ----------
-            score =
-                accessibilityAuditIds.size === 0
-                    ? 100
-                    : Math.round(((accessibilityAuditIds.size -
-                        Object.keys(filteredAudits).length) /
-                        accessibilityAuditIds.size) *
-                        100);
+            score = Math.round((lhr.categories.accessibility.score ?? 0) * 100);
             // ---------- Owner-friendly summary ----------
             ownerSummary =
                 Object.keys(filteredAudits).length === 0
                     ? "Great news! Your website passed our accessibility checks and meets common accessibility standards."
                     : `Your website scored ${score}/100 for accessibility. We found ${Object.keys(filteredAudits).length} issues that may affect users with disabilities. These are common and can be fixed to improve usability for everyone.`;
-            for (const auditId of accessibilityAuditIds) {
-                const audit = lhr.audits[auditId];
-                if (!audit || audit.score !== 0)
-                    continue;
-                ownerSummary += filteredAudits[auditId].title + "\n";
-            }
+            // for (const auditId of accessibilityAuditIds) {
+            //   const audit = lhr.audits[auditId];
+            //   if (!audit || audit.score !== 0) continue;
+            //   ownerSummary += filteredAudits[auditId].title + "\n";
+            // }
             // ---------- Persist ----------
             await docRef.set({
                 url: normalizedUrl,
