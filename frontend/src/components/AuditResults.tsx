@@ -83,6 +83,33 @@ export default function AuditResults({ data }: AuditResultsProps) {
     }
   };
 
+  // Dedicated raw download to always call /audit/raw and download response JSON
+  const handleDownloadRaw = async () => {
+    if (!url) return;
+    const filename = "raw-report.json";
+    setDownloading(filename);
+    try {
+      const response = await fetch(`${API_BASE_URL}/audit/raw`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      });
+
+      if (!response.ok) throw new Error("Download failed");
+
+      const json = await response.json();
+      const jsonBlob = new Blob([JSON.stringify(json, null, 2)], {
+        type: "application/json",
+      });
+      downloadBlob(jsonBlob, filename);
+    } catch (error) {
+      console.error("Download error:", error);
+      alert("Failed to download report");
+    } finally {
+      setDownloading(null);
+    }
+  };
+
   const downloadBlob = (blob: Blob, filename: string) => {
     const downloadUrl = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -182,7 +209,7 @@ export default function AuditResults({ data }: AuditResultsProps) {
         {/* Download Buttons */}
         <div className="flex gap-2">
           <button
-            onClick={() => handleDownload("/audit/raw", "raw-report.json")}
+            onClick={handleDownloadRaw}
             disabled={!!downloading}
             className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground bg-secondary/50 hover:bg-secondary rounded-lg transition-colors disabled:opacity-50 active:scale-[0.98]"
           >
