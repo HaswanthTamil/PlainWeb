@@ -51,10 +51,12 @@ console.log(`Firestore Emulator Host: ${process.env.FIRESTORE_EMULATOR_HOST}`);
 const db = (0, firestore_1.getFirestore)();
 db.settings({
     ignoreUndefinedProperties: true,
-    ...(process.env.FIRESTORE_EMULATOR_HOST ? {
-        host: process.env.FIRESTORE_EMULATOR_HOST,
-        ssl: false,
-    } : {}),
+    ...(process.env.FIRESTORE_EMULATOR_HOST
+        ? {
+            host: process.env.FIRESTORE_EMULATOR_HOST,
+            ssl: false,
+        }
+        : {}),
 });
 console.log(`Firestore initialized. Settings:`, db.settings);
 // Initialize Gemini
@@ -62,7 +64,7 @@ const genAI = new generative_ai_1.GoogleGenerativeAI(process.env.GEMINI_API_KEY 
 const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 // Constants
 const ACCESSIBILITY_RULE_MAP = {
-    "accesskeys": {
+    accesskeys: {
         wcag: "WCAG 2.1 Level A 2.4.1",
         severity: "serious",
         impact: "Duplicate access keys confuse keyboard users and assistive technology",
@@ -218,7 +220,7 @@ const ACCESSIBILITY_RULE_MAP = {
         impact: "Image buttons without alt text are unusable for screen reader users",
         autoFixPotential: "medium",
     },
-    "label": {
+    label: {
         wcag: "WCAG 2.1 Level A 1.3.1",
         severity: "serious",
         impact: "Form fields without labels are unusable for screen reader users",
@@ -230,13 +232,13 @@ const ACCESSIBILITY_RULE_MAP = {
         impact: "Links without accessible names are unusable for screen reader users",
         autoFixPotential: "medium",
     },
-    "list": {
+    list: {
         wcag: "WCAG 2.1 Level A 1.3.1",
         severity: "serious",
         impact: "Incorrect list structure confuses screen reader users about content relationships",
         autoFixPotential: "medium",
     },
-    "listitem": {
+    listitem: {
         wcag: "WCAG 2.1 Level A 1.3.1",
         severity: "serious",
         impact: "Incorrect list item placement confuses screen reader users",
@@ -254,7 +256,7 @@ const ACCESSIBILITY_RULE_MAP = {
         impact: "Objects without alternative text provide no context for screen reader users",
         autoFixPotential: "medium",
     },
-    "tabindex": {
+    tabindex: {
         wcag: "WCAG 2.1 Level A 2.4.3",
         severity: "serious",
         impact: "Positive tabindex values break natural focus order for keyboard users",
@@ -283,13 +285,13 @@ const ACCESSIBILITY_RULE_MAP = {
         severity: "serious",
         impact: "Videos without captions are inaccessible to users who are deaf or hard of hearing",
         autoFixPotential: "low",
-    }
+    },
 };
 const FIX_BUCKET_MAP = {
     "image-alt": "Add alt attributes to images",
     "input-image-alt": "Add alt attributes to images",
     "object-alt": "Add alt attributes to images",
-    "label": "Add labels to form elements",
+    label: "Add labels to form elements",
     "aria-input-field-name": "Add labels to form elements",
     "aria-toggle-field-name": "Add labels to form elements",
     "button-name": "Add accessible names to interactive elements",
@@ -306,8 +308,8 @@ const FIX_BUCKET_MAP = {
     "aria-required-parent": "Fix ARIA structure and relationships",
     "aria-hidden-body": "Fix ARIA structure and relationships",
     "aria-hidden-focus": "Fix ARIA structure and relationships",
-    "list": "Fix document structure and semantics",
-    "listitem": "Fix document structure and semantics",
+    list: "Fix document structure and semantics",
+    listitem: "Fix document structure and semantics",
     "html-has-lang": "Add or fix page metadata",
     "html-lang-valid": "Add or fix page metadata",
     "valid-lang": "Add or fix page metadata",
@@ -315,17 +317,19 @@ const FIX_BUCKET_MAP = {
     "meta-viewport": "Add or fix page metadata",
     "frame-title": "Add or fix page metadata",
     "color-contrast": "Fix color contrast",
-    "tabindex": "Fix keyboard navigation",
-    "accesskeys": "Fix keyboard navigation",
+    tabindex: "Fix keyboard navigation",
+    accesskeys: "Fix keyboard navigation",
     "duplicate-id-active": "Fix duplicate IDs",
     "duplicate-id-aria": "Fix duplicate IDs",
     "td-headers-attr": "Fix table accessibility",
     "th-has-data-cells": "Fix table accessibility",
-    "video-caption": "Add captions to multimedia"
+    "video-caption": "Add captions to multimedia",
 };
 // Helper Functions
 async function runLighthouse(url) {
-    const chrome = await chromeLauncher.launch({ chromeFlags: ["--headless", "--no-sandbox", "--disable-gpu"] });
+    const chrome = await chromeLauncher.launch({
+        chromeFlags: ["--headless", "--no-sandbox", "--disable-gpu"],
+    });
     // Use dynamic import for Lighthouse
     const { default: lighthouse } = await Promise.resolve().then(() => __importStar(require("lighthouse")));
     const options = {
@@ -351,8 +355,13 @@ function normalizeUrl(input) {
     url.protocol = "https:";
     url.hash = "";
     // Remove tracking params
-    ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"]
-        .forEach(p => url.searchParams.delete(p));
+    [
+        "utm_source",
+        "utm_medium",
+        "utm_campaign",
+        "utm_term",
+        "utm_content",
+    ].forEach((p) => url.searchParams.delete(p));
     // Remove trailing slash (except root)
     if (url.pathname !== "/" && url.pathname.endsWith("/")) {
         url.pathname = url.pathname.slice(0, -1);
@@ -438,11 +447,7 @@ app.post("/audit/filtered", async (req, res) => {
         // Store minimal record in Firestore
         await db.collection("audits").add({
             url: normalizedUrl,
-            score: accessibilityAuditIds.size === 0
-                ? 100
-                : Math.round(((accessibilityAuditIds.size - Object.keys(filteredAudits).length) /
-                    accessibilityAuditIds.size) *
-                    100),
+            score: Math.round((lhr.categories.accessibility.score ?? 0) * 100),
             status: "completed",
             timestamp: firestore_1.FieldValue.serverTimestamp(),
             audits: auditsString, // ✅ store as string
@@ -490,7 +495,10 @@ app.post("/audit/analysis", async (req, res) => {
                     score: audit.score,
                     scoreDisplayMode: audit.scoreDisplayMode,
                     details: audit.details
-                        ? { type: audit.details.type, headings: audit.details.headings ?? [] }
+                        ? {
+                            type: audit.details.type,
+                            headings: audit.details.headings ?? [],
+                        }
                         : undefined,
                 };
             }
@@ -515,7 +523,8 @@ app.post("/audit/analysis", async (req, res) => {
         catch (e) {
             console.error("Gemini failed:", e);
             geminiReport =
-                "Failed to generate detailed report via Gemini. Using your current API key, this is expected if model access is restricted.\nError: " + e;
+                "Failed to generate detailed report via Gemini. Using your current API key, this is expected if model access is restricted.\nError: " +
+                    e;
         }
         return res.json({ analysis: geminiReport });
     }
@@ -558,18 +567,17 @@ app.post("/audit/summary", async (req, res) => {
                 };
             }
             // ---------- Score ----------
-            score =
-                accessibilityAuditIds.size === 0
-                    ? 100
-                    : Math.round(((accessibilityAuditIds.size -
-                        Object.keys(filteredAudits).length) /
-                        accessibilityAuditIds.size) *
-                        100);
+            score = Math.round((lhr.categories.accessibility.score ?? 0) * 100);
             // ---------- Owner-friendly summary ----------
             ownerSummary =
                 Object.keys(filteredAudits).length === 0
                     ? "Great news! Your website passed our accessibility checks and meets common accessibility standards."
                     : `Your website scored ${score}/100 for accessibility. We found ${Object.keys(filteredAudits).length} issues that may affect users with disabilities. These are common and can be fixed to improve usability for everyone.`;
+            // for (const auditId of accessibilityAuditIds) {
+            //   const audit = lhr.audits[auditId];
+            //   if (!audit || audit.score !== 0) continue;
+            //   ownerSummary += filteredAudits[auditId].title + "\n";
+            // }
             // ---------- Persist ----------
             await docRef.set({
                 url: normalizedUrl,

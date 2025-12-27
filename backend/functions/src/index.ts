@@ -14,10 +14,12 @@ console.log(`Firestore Emulator Host: ${process.env.FIRESTORE_EMULATOR_HOST}`);
 const db = getFirestore();
 db.settings({
   ignoreUndefinedProperties: true,
-  ...(process.env.FIRESTORE_EMULATOR_HOST ? {
-    host: process.env.FIRESTORE_EMULATOR_HOST,
-    ssl: false,
-  } : {}),
+  ...(process.env.FIRESTORE_EMULATOR_HOST
+    ? {
+        host: process.env.FIRESTORE_EMULATOR_HOST,
+        ssl: false,
+      }
+    : {}),
 });
 console.log(`Firestore initialized. Settings:`, db.settings);
 
@@ -52,10 +54,11 @@ interface Bucket {
 
 // Constants
 const ACCESSIBILITY_RULE_MAP: Record<string, AccessibilityRule> = {
-  "accesskeys": {
+  accesskeys: {
     wcag: "WCAG 2.1 Level A 2.4.1",
     severity: "serious",
-    impact: "Duplicate access keys confuse keyboard users and assistive technology",
+    impact:
+      "Duplicate access keys confuse keyboard users and assistive technology",
     autoFixPotential: "high",
   },
   "aria-allowed-attr": {
@@ -67,19 +70,22 @@ const ACCESSIBILITY_RULE_MAP: Record<string, AccessibilityRule> = {
   "aria-command-name": {
     wcag: "WCAG 2.1 Level A 4.1.2",
     severity: "serious",
-    impact: "Buttons and links without accessible names are unusable for screen reader users",
+    impact:
+      "Buttons and links without accessible names are unusable for screen reader users",
     autoFixPotential: "medium",
   },
   "aria-hidden-body": {
     wcag: "WCAG 2.1 Level A 4.1.2",
     severity: "critical",
-    impact: "Hiding the body element makes the entire page inaccessible to screen readers",
+    impact:
+      "Hiding the body element makes the entire page inaccessible to screen readers",
     autoFixPotential: "high",
   },
   "aria-hidden-focus": {
     wcag: "WCAG 2.1 Level A 4.1.2",
     severity: "serious",
-    impact: "Focusable elements hidden from screen readers create confusion for keyboard users",
+    impact:
+      "Focusable elements hidden from screen readers create confusion for keyboard users",
     autoFixPotential: "medium",
   },
   "aria-input-field-name": {
@@ -91,43 +97,50 @@ const ACCESSIBILITY_RULE_MAP: Record<string, AccessibilityRule> = {
   "aria-meter-name": {
     wcag: "WCAG 2.1 Level A 1.1.1",
     severity: "serious",
-    impact: "Meters without accessible names cannot be understood by screen reader users",
+    impact:
+      "Meters without accessible names cannot be understood by screen reader users",
     autoFixPotential: "medium",
   },
   "aria-progressbar-name": {
     wcag: "WCAG 2.1 Level A 1.1.1",
     severity: "serious",
-    impact: "Progress bars without labels provide no context to screen reader users",
+    impact:
+      "Progress bars without labels provide no context to screen reader users",
     autoFixPotential: "medium",
   },
   "aria-required-attr": {
     wcag: "WCAG 2.1 Level A 4.1.2",
     severity: "serious",
-    impact: "Missing required ARIA attributes break screen reader functionality",
+    impact:
+      "Missing required ARIA attributes break screen reader functionality",
     autoFixPotential: "high",
   },
   "aria-required-children": {
     wcag: "WCAG 2.1 Level A 1.3.1",
     severity: "serious",
-    impact: "Invalid ARIA structure confuses screen readers about content relationships",
+    impact:
+      "Invalid ARIA structure confuses screen readers about content relationships",
     autoFixPotential: "medium",
   },
   "aria-required-parent": {
     wcag: "WCAG 2.1 Level A 1.3.1",
     severity: "serious",
-    impact: "ARIA elements without proper parents break semantic structure for screen readers",
+    impact:
+      "ARIA elements without proper parents break semantic structure for screen readers",
     autoFixPotential: "medium",
   },
   "aria-roles": {
     wcag: "WCAG 2.1 Level A 4.1.2",
     severity: "serious",
-    impact: "Invalid ARIA roles prevent screen readers from understanding element purpose",
+    impact:
+      "Invalid ARIA roles prevent screen readers from understanding element purpose",
     autoFixPotential: "high",
   },
   "aria-toggle-field-name": {
     wcag: "WCAG 2.1 Level A 4.1.2",
     severity: "serious",
-    impact: "Toggle fields without accessible names are unusable for screen reader users",
+    impact:
+      "Toggle fields without accessible names are unusable for screen reader users",
     autoFixPotential: "medium",
   },
   "aria-valid-attr-value": {
@@ -139,76 +152,88 @@ const ACCESSIBILITY_RULE_MAP: Record<string, AccessibilityRule> = {
   "aria-valid-attr": {
     wcag: "WCAG 2.1 Level A 4.1.2",
     severity: "serious",
-    impact: "Unsupported ARIA attributes can cause assistive technology to malfunction",
+    impact:
+      "Unsupported ARIA attributes can cause assistive technology to malfunction",
     autoFixPotential: "high",
   },
   "button-name": {
     wcag: "WCAG 2.1 Level A 4.1.2",
     severity: "serious",
-    impact: "Buttons without accessible names are unusable for screen reader users",
+    impact:
+      "Buttons without accessible names are unusable for screen reader users",
     autoFixPotential: "medium",
   },
   "color-contrast": {
     wcag: "WCAG 2.1 Level AA 1.4.3",
     severity: "serious",
-    impact: "Low color contrast makes content unreadable for users with low vision",
+    impact:
+      "Low color contrast makes content unreadable for users with low vision",
     autoFixPotential: "medium",
   },
   "document-title": {
     wcag: "WCAG 2.1 Level A 2.4.2",
     severity: "serious",
-    impact: "Missing or generic page titles make site navigation difficult for screen reader users",
+    impact:
+      "Missing or generic page titles make site navigation difficult for screen reader users",
     autoFixPotential: "medium",
   },
   "duplicate-id-active": {
     wcag: "WCAG 2.1 Level A 4.1.1",
     severity: "serious",
-    impact: "Duplicate IDs on active elements break assistive technology functionality",
+    impact:
+      "Duplicate IDs on active elements break assistive technology functionality",
     autoFixPotential: "medium",
   },
   "duplicate-id-aria": {
     wcag: "WCAG 2.1 Level A 4.1.1",
     severity: "serious",
-    impact: "Duplicate IDs in ARIA context confuse screen readers and assistive technology",
+    impact:
+      "Duplicate IDs in ARIA context confuse screen readers and assistive technology",
     autoFixPotential: "medium",
   },
   "form-field-multiple-labels": {
     wcag: "WCAG 2.1 Level A 1.3.1",
     severity: "moderate",
-    impact: "Multiple labels on a single form field can confuse screen reader users",
+    impact:
+      "Multiple labels on a single form field can confuse screen reader users",
     autoFixPotential: "medium",
   },
   "frame-title": {
     wcag: "WCAG 2.1 Level A 2.4.1",
     severity: "serious",
-    impact: "Frames without titles are difficult for screen reader users to identify",
+    impact:
+      "Frames without titles are difficult for screen reader users to identify",
     autoFixPotential: "medium",
   },
   "html-has-lang": {
     wcag: "WCAG 2.1 Level A 3.1.1",
     severity: "serious",
-    impact: "Missing language attribute prevents screen readers from using the correct pronunciation",
+    impact:
+      "Missing language attribute prevents screen readers from using the correct pronunciation",
     autoFixPotential: "high",
   },
   "html-lang-valid": {
     wcag: "WCAG 2.1 Level A 3.1.1",
     severity: "serious",
-    impact: "Invalid language codes prevent screen readers from performing correctly",
+    impact:
+      "Invalid language codes prevent screen readers from performing correctly",
     autoFixPotential: "high",
   },
   "image-alt": {
     wcag: "WCAG 2.1 Level A 1.1.1",
     severity: "serious",
-    impact: "Images without alternative text provide no context for screen reader users",
+    impact:
+      "Images without alternative text provide no context for screen reader users",
     autoFixPotential: "medium",
   },
   "input-image-alt": {
     wcag: "WCAG 2.1 Level A 1.1.1",
     severity: "serious",
-    impact: "Image buttons without alt text are unusable for screen reader users",
+    impact:
+      "Image buttons without alt text are unusable for screen reader users",
     autoFixPotential: "medium",
   },
-  "label": {
+  label: {
     wcag: "WCAG 2.1 Level A 1.3.1",
     severity: "serious",
     impact: "Form fields without labels are unusable for screen reader users",
@@ -217,16 +242,18 @@ const ACCESSIBILITY_RULE_MAP: Record<string, AccessibilityRule> = {
   "link-name": {
     wcag: "WCAG 2.1 Level A 4.1.2",
     severity: "serious",
-    impact: "Links without accessible names are unusable for screen reader users",
+    impact:
+      "Links without accessible names are unusable for screen reader users",
     autoFixPotential: "medium",
   },
-  "list": {
+  list: {
     wcag: "WCAG 2.1 Level A 1.3.1",
     severity: "serious",
-    impact: "Incorrect list structure confuses screen reader users about content relationships",
+    impact:
+      "Incorrect list structure confuses screen reader users about content relationships",
     autoFixPotential: "medium",
   },
-  "listitem": {
+  listitem: {
     wcag: "WCAG 2.1 Level A 1.3.1",
     severity: "serious",
     impact: "Incorrect list item placement confuses screen reader users",
@@ -235,52 +262,59 @@ const ACCESSIBILITY_RULE_MAP: Record<string, AccessibilityRule> = {
   "meta-viewport": {
     wcag: "WCAG 2.1 Level AA 1.4.4",
     severity: "serious",
-    impact: "Disabling zoom prevents users with low vision from resizing and reading content",
+    impact:
+      "Disabling zoom prevents users with low vision from resizing and reading content",
     autoFixPotential: "high",
   },
   "object-alt": {
     wcag: "WCAG 2.1 Level A 1.1.1",
     severity: "serious",
-    impact: "Objects without alternative text provide no context for screen reader users",
+    impact:
+      "Objects without alternative text provide no context for screen reader users",
     autoFixPotential: "medium",
   },
-  "tabindex": {
+  tabindex: {
     wcag: "WCAG 2.1 Level A 2.4.3",
     severity: "serious",
-    impact: "Positive tabindex values break natural focus order for keyboard users",
+    impact:
+      "Positive tabindex values break natural focus order for keyboard users",
     autoFixPotential: "high",
   },
   "td-headers-attr": {
     wcag: "WCAG 2.1 Level A 1.3.1",
     severity: "serious",
-    impact: "Incorrect table header associations make complex data tables unusable for screen reader users",
+    impact:
+      "Incorrect table header associations make complex data tables unusable for screen reader users",
     autoFixPotential: "medium",
   },
   "th-has-data-cells": {
     wcag: "WCAG 2.1 Level A 1.3.1",
     severity: "serious",
-    impact: "Incorrect table structure confuses screen reader users about data relationships",
+    impact:
+      "Incorrect table structure confuses screen reader users about data relationships",
     autoFixPotential: "medium",
   },
   "valid-lang": {
     wcag: "WCAG 2.1 Level A 3.1.2",
     severity: "serious",
-    impact: "Invalid language codes on page elements break screen reader pronunciation",
+    impact:
+      "Invalid language codes on page elements break screen reader pronunciation",
     autoFixPotential: "high",
   },
   "video-caption": {
     wcag: "WCAG 2.1 Level A 1.2.2",
     severity: "serious",
-    impact: "Videos without captions are inaccessible to users who are deaf or hard of hearing",
+    impact:
+      "Videos without captions are inaccessible to users who are deaf or hard of hearing",
     autoFixPotential: "low",
-  }
+  },
 };
 
 const FIX_BUCKET_MAP: Record<string, string> = {
   "image-alt": "Add alt attributes to images",
   "input-image-alt": "Add alt attributes to images",
   "object-alt": "Add alt attributes to images",
-  "label": "Add labels to form elements",
+  label: "Add labels to form elements",
   "aria-input-field-name": "Add labels to form elements",
   "aria-toggle-field-name": "Add labels to form elements",
   "button-name": "Add accessible names to interactive elements",
@@ -297,8 +331,8 @@ const FIX_BUCKET_MAP: Record<string, string> = {
   "aria-required-parent": "Fix ARIA structure and relationships",
   "aria-hidden-body": "Fix ARIA structure and relationships",
   "aria-hidden-focus": "Fix ARIA structure and relationships",
-  "list": "Fix document structure and semantics",
-  "listitem": "Fix document structure and semantics",
+  list: "Fix document structure and semantics",
+  listitem: "Fix document structure and semantics",
   "html-has-lang": "Add or fix page metadata",
   "html-lang-valid": "Add or fix page metadata",
   "valid-lang": "Add or fix page metadata",
@@ -306,22 +340,24 @@ const FIX_BUCKET_MAP: Record<string, string> = {
   "meta-viewport": "Add or fix page metadata",
   "frame-title": "Add or fix page metadata",
   "color-contrast": "Fix color contrast",
-  "tabindex": "Fix keyboard navigation",
-  "accesskeys": "Fix keyboard navigation",
+  tabindex: "Fix keyboard navigation",
+  accesskeys: "Fix keyboard navigation",
   "duplicate-id-active": "Fix duplicate IDs",
   "duplicate-id-aria": "Fix duplicate IDs",
   "td-headers-attr": "Fix table accessibility",
   "th-has-data-cells": "Fix table accessibility",
-  "video-caption": "Add captions to multimedia"
+  "video-caption": "Add captions to multimedia",
 };
 
 // Helper Functions
 async function runLighthouse(url: string) {
-  const chrome = await chromeLauncher.launch({ chromeFlags: ["--headless", "--no-sandbox", "--disable-gpu"] });
-  
+  const chrome = await chromeLauncher.launch({
+    chromeFlags: ["--headless", "--no-sandbox", "--disable-gpu"],
+  });
+
   // Use dynamic import for Lighthouse
   const { default: lighthouse } = await import("lighthouse");
-  
+
   const options = {
     logLevel: "info",
     output: "json",
@@ -344,8 +380,9 @@ const app = express();
 app.use(cors({ origin: true }));
 app.use(express.json());
 
-app.get("/", (_req, res) => res.json({ ok: true, service: "plainweb-audit-service" }));
-
+app.get("/", (_req, res) =>
+  res.json({ ok: true, service: "plainweb-audit-service" })
+);
 
 function normalizeUrl(input: string): string {
   const url = new URL(input);
@@ -354,8 +391,13 @@ function normalizeUrl(input: string): string {
   url.hash = "";
 
   // Remove tracking params
-  ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"]
-    .forEach(p => url.searchParams.delete(p));
+  [
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+    "utm_term",
+    "utm_content",
+  ].forEach((p) => url.searchParams.delete(p));
 
   // Remove trailing slash (except root)
   if (url.pathname !== "/" && url.pathname.endsWith("/")) {
@@ -365,12 +407,10 @@ function normalizeUrl(input: string): string {
   return url.toString();
 }
 
-
 function getDocId(url: string) {
   const normalized = normalizeUrl(url);
   return crypto.createHash("sha256").update(normalized).digest("hex");
 }
-
 
 app.post("/audit/raw", async (req, res) => {
   try {
@@ -417,7 +457,6 @@ app.post("/audit/raw", async (req, res) => {
   }
 });
 
-
 // POST endpoints for fetching parts of the report
 app.post("/audit/filtered", async (req: Request, res: Response) => {
   try {
@@ -437,7 +476,9 @@ app.post("/audit/filtered", async (req: Request, res: Response) => {
 
     // Get accessibility audit IDs
     const accessibilityAuditIds = new Set<string>(
-      lhr.categories.accessibility.auditRefs.map((ref: { id: string }) => ref.id)
+      lhr.categories.accessibility.auditRefs.map(
+        (ref: { id: string }) => ref.id
+      )
     );
 
     const filteredAudits: Record<string, any> = {};
@@ -466,14 +507,7 @@ app.post("/audit/filtered", async (req: Request, res: Response) => {
     // Store minimal record in Firestore
     await db.collection("audits").add({
       url: normalizedUrl,
-      score:
-        accessibilityAuditIds.size === 0
-          ? 100
-          : Math.round(
-              ((accessibilityAuditIds.size - Object.keys(filteredAudits).length) /
-                accessibilityAuditIds.size) *
-                100
-            ),
+      score: Math.round((lhr.categories.accessibility.score ?? 0) * 100),
       status: "completed",
       timestamp: FieldValue.serverTimestamp(),
       audits: auditsString, // ✅ store as string
@@ -491,7 +525,6 @@ app.post("/audit/filtered", async (req: Request, res: Response) => {
     });
   }
 });
-
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -515,7 +548,9 @@ app.post("/audit/analysis", async (req: Request, res: Response) => {
     if (!auditsJson) {
       const lhr = await runLighthouse(url);
       const accessibilityAuditIds = new Set<string>(
-        lhr.categories.accessibility.auditRefs.map((ref: { id: string }) => ref.id)
+        lhr.categories.accessibility.auditRefs.map(
+          (ref: { id: string }) => ref.id
+        )
       );
 
       const filteredAudits: Record<string, any> = {};
@@ -529,7 +564,10 @@ app.post("/audit/analysis", async (req: Request, res: Response) => {
           score: audit.score,
           scoreDisplayMode: audit.scoreDisplayMode,
           details: audit.details
-            ? { type: audit.details.type, headings: audit.details.headings ?? [] }
+            ? {
+                type: audit.details.type,
+                headings: audit.details.headings ?? [],
+              }
             : undefined,
         };
       }
@@ -561,7 +599,8 @@ app.post("/audit/analysis", async (req: Request, res: Response) => {
     } catch (e) {
       console.error("Gemini failed:", e);
       geminiReport =
-        "Failed to generate detailed report via Gemini. Using your current API key, this is expected if model access is restricted.\nError: " + e;
+        "Failed to generate detailed report via Gemini. Using your current API key, this is expected if model access is restricted.\nError: " +
+        e;
     }
 
     return res.json({ analysis: geminiReport });
@@ -570,7 +609,6 @@ app.post("/audit/analysis", async (req: Request, res: Response) => {
     return res.status(500).json({ error: err.message });
   }
 });
-
 
 app.post("/audit/summary", async (req, res) => {
   try {
@@ -617,23 +655,22 @@ app.post("/audit/summary", async (req, res) => {
       }
 
       // ---------- Score ----------
-      score =
-        accessibilityAuditIds.size === 0
-          ? 100
-          : Math.round(
-              ((accessibilityAuditIds.size -
-                Object.keys(filteredAudits).length) /
-                accessibilityAuditIds.size) *
-                100
-            );
+      score = Math.round((lhr.categories.accessibility.score ?? 0) * 100);
 
       // ---------- Owner-friendly summary ----------
       ownerSummary =
         Object.keys(filteredAudits).length === 0
           ? "Great news! Your website passed our accessibility checks and meets common accessibility standards."
-          : `Your website scored ${score}/100 for accessibility. We found ${Object.keys(
-              filteredAudits
-            ).length} issues that may affect users with disabilities. These are common and can be fixed to improve usability for everyone.`;
+          : `Your website scored ${score}/100 for accessibility. We found ${
+              Object.keys(filteredAudits).length
+            } issues that may affect users with disabilities. These are common and can be fixed to improve usability for everyone.`;
+
+      // for (const auditId of accessibilityAuditIds) {
+      //   const audit = lhr.audits[auditId];
+      //   if (!audit || audit.score !== 0) continue;
+
+      //   ownerSummary += filteredAudits[auditId].title + "\n";
+      // }
 
       // ---------- Persist ----------
       await docRef.set(
@@ -662,8 +699,10 @@ app.post("/audit/summary", async (req, res) => {
   }
 });
 
-
-export const api = onRequest({
-  timeoutSeconds: 300,
-  memory: "2GiB",
-}, app);
+export const api = onRequest(
+  {
+    timeoutSeconds: 300,
+    memory: "2GiB",
+  },
+  app
+);
