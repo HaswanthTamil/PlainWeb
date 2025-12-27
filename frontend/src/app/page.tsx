@@ -8,6 +8,7 @@ import { Sparkles, CheckCircle2, ShieldCheck, Zap } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function Home() {
+  // triger redeploy
   const [auditData, setAuditData] = useState<any>(null);
   const [error, setError] = useState("");
 
@@ -26,7 +27,6 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen flex-col relative overflow-hidden bg-background text-foreground selection:bg-primary/20">
-
       {/* Technical Background Grid */}
       <div className="absolute inset-0 w-full h-full bg-grid opacity-[0.04] dark:opacity-[0.08] pointer-events-none" />
 
@@ -52,17 +52,21 @@ export default function Home() {
           </span>
         </div>
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">
-          <a href="#" className="hover:text-foreground transition-colors">Features</a>
-          <a href="#" className="hover:text-foreground transition-colors">Documentation</a>
-          <a href="#" className="hover:text-foreground transition-colors">Pricing</a>
+          <a href="#" className="hover:text-foreground transition-colors">
+            Features
+          </a>
+          <a href="#" className="hover:text-foreground transition-colors">
+            Documentation
+          </a>
+          <a href="#" className="hover:text-foreground transition-colors">
+            Pricing
+          </a>
         </nav>
       </header>
 
       {/* Hero Section - Split Layout */}
       <main className="flex-1 w-full max-w-[1400px] mx-auto z-10 flex flex-col items-center">
-
         <div className="w-full grid lg:grid-cols-2 gap-12 lg:gap-24 px-6 md:px-12 py-12 items-center">
-
           {/* Left Column: Content */}
           <div className="flex flex-col gap-8 max-w-2xl">
             <div className="space-y-6">
@@ -90,7 +94,9 @@ export default function Home() {
               </h1>
 
               <p className="text-lg text-slate-600 dark:text-slate-400 leading-relaxed max-w-lg">
-                Ensure your digital products are inclusive. Our AI-powered engine analyzes your website against WCAG 2.1 standards in seconds.
+                Ensure your digital products are inclusive. Our AI-powered
+                engine analyzes your website against WCAG 2.1 standards in
+                seconds.
               </p>
             </div>
 
@@ -138,7 +144,7 @@ export default function Home() {
         <AnimatePresence mode="wait">
           {auditData && (
             <motion.div
-              key={auditData.url || 'results'}
+              key={auditData.url || "results"}
               id="results-section"
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
@@ -146,11 +152,15 @@ export default function Home() {
               transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
               className="w-full px-6 md:px-12 overflow-hidden"
               onAnimationComplete={() => {
-                const resultsElement = document.getElementById('results-section');
+                const resultsElement =
+                  document.getElementById("results-section");
                 if (resultsElement) {
                   const yOffset = -50; // Offset to not be right at the top
-                  const y = resultsElement.getBoundingClientRect().top + window.pageYOffset + yOffset;
-                  window.scrollTo({ top: y, behavior: 'smooth' });
+                  const y =
+                    resultsElement.getBoundingClientRect().top +
+                    window.pageYOffset +
+                    yOffset;
+                  window.scrollTo({ top: y, behavior: "smooth" });
                 }
               }}
             >
@@ -163,20 +173,38 @@ export default function Home() {
             </motion.div>
           )}
         </AnimatePresence>
-
       </main>
 
       <footer className="w-full py-8 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 backdrop-blur-sm mt-auto">
         <div className="max-w-[1400px] mx-auto px-6 md:px-12 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-slate-500 dark:text-slate-400">
           <div className="flex flex-col md:flex-row items-center gap-2">
             <p>&copy; {new Date().getFullYear()} Project Ally Inc.</p>
-            <span className="hidden md:block text-slate-300 dark:text-slate-700 mx-2">|</span>
-            <p className="font-bold text-lg animate-neon tracking-wide">Built by Team Ally</p>
+            <span className="hidden md:block text-slate-300 dark:text-slate-700 mx-2">
+              |
+            </span>
+            <p className="font-bold text-lg animate-neon tracking-wide">
+              Built by Team Ally
+            </p>
           </div>
           <div className="flex gap-8">
-            <a href="#" className="hover:text-slate-900 dark:hover:text-white transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-slate-900 dark:hover:text-white transition-colors">Terms of Service</a>
-            <a href="#" className="hover:text-slate-900 dark:hover:text-white transition-colors">Support</a>
+            <a
+              href="#"
+              className="hover:text-slate-900 dark:hover:text-white transition-colors"
+            >
+              Privacy Policy
+            </a>
+            <a
+              href="#"
+              className="hover:text-slate-900 dark:hover:text-white transition-colors"
+            >
+              Terms of Service
+            </a>
+            <a
+              href="#"
+              className="hover:text-slate-900 dark:hover:text-white transition-colors"
+            >
+              Support
+            </a>
           </div>
         </div>
       </footer>
