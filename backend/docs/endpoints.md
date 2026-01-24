@@ -1,42 +1,25 @@
-# API Service Contract - aud-auto Backend
+## 1. Internal Lighthouse Runner (`src/lib/lighthouse.ts`)
 
-This document defines the API endpoints for the `aud-auto` backend. All endpoints are hosted within the Next.js App Router under `/api/`.
+*Note: This is a library function, not a public API endpoint.*
 
-## 1. Internal Lighthouse Runner (`/audit/raw/*`)
-
-These endpoints are internal-only and used to fetch raw Lighthouse data for specific categories. They are not intended for direct frontend consumption.
-
-### POST `/api/audit/raw/accessibility`
-- **Purpose**: Executes a Lighthouse audit for the Accessibility category.
-- **Payload**: `{ "url": "string" }`
-- **Response**: Raw Lighthouse JSON for Accessibility.
-
-### POST `/api/audit/raw/seo`
-- **Purpose**: Executes a Lighthouse audit for the SEO category.
-- **Payload**: `{ "url": "string" }`
-- **Response**: Raw Lighthouse JSON for SEO.
-
-### POST `/api/audit/raw/performance`
-- **Purpose**: Executes a Lighthouse audit for the Performance category.
-- **Payload**: `{ "url": "string" }`
-- **Response**: Raw Lighthouse JSON for Performance.
-
-### POST `/api/audit/raw/best-practices`
-- **Purpose**: Executes a Lighthouse audit for the Best Practices category.
-- **Payload**: `{ "url": "string" }`
-- **Response**: Raw Lighthouse JSON for Best Practices.
+- **Purpose**: Executes a full Lighthouse audit (all categories) in a single run.
+- **Output**: Returns the full raw Lighthouse JSON object.
+- **Lifecycle**: Output is transient and treated as in-memory data; never persisted.
 
 ---
 
 ## 2. Filtered Audit Store (`/api/audit/filtered`)
 
 ### POST `/api/audit/filtered`
-- **Purpose**: Orchestrates raw audits, filters noise, and persists results.
+- **Purpose**: Orchestrates the Lighthouse run via `lib/lighthouse`, filters noise, and persists the result.
 - **Responsibility**:
-    1. Calls `/audit/raw/*` endpoints for requested metrics.
-    2. Filters results to retain only failing items (score === 0 or score === null).
+    1. Calls the internal Lighthouse runner for the specified URL.
+    2. Filters the raw JSON to:
+        - Include only requested metrics.
+        - Retain only failing items (score === 0 or score === null).
     3. Combines results into a single report object.
-    4. Stores the report in the file system (expires in 30 days).
+    4. Stores the filtered report in the file system (expires in 30 days).
+
 - **Request**:
     ```json
     {

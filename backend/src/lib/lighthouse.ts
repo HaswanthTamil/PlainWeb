@@ -1,8 +1,9 @@
 /**
- * Wrapper for the Lighthouse audit engine.
+ * Single Internal Lighthouse Runner.
  * Responsible for:
- * - Triggering audits for a given URL.
- * - Processing raw Lighthouse results into a simplified JSON format.
+ * - Executing a full Lighthouse audit (all categories) for a given URL in a single process.
+ * - Returning the full raw Lighthouse JSON output.
+ * - Note: This is an internal utility used by API routes; it is not exposed directly.
  */
 
-// TODO: Implement Lighthouse runner integration here.
+// TODO: Implement single-run Lighthouse execution logic here.

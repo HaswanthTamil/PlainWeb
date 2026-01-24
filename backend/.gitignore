@@ -42,3 +42,5 @@ yarn-error.log*
 next-env.d.ts
 
 implementation_plan.md
+task.md
+walkthrough.md
