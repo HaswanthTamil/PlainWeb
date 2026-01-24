@@ -1,3 +1,8 @@
 ./docs/*
 docs/*
 mocks/*
+/backend-dump/*
+/backend-dump
+/mocks
+/docs
+/docs/
