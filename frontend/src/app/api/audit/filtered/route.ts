@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { runLighthouse } from '@/lib/lighthouse';
 import { filterFailingAudits } from '@/lib/filter';
 import { storeFilteredAudit } from '@/lib/storage';
+import { getCachedReport, cacheReport } from '@/lib/database';
 import { AuditRequest, MetricCategory } from '@/types';
 
 // Force Node.js runtime (required constraint)
@@ -18,16 +19,21 @@ export async function GET() {
  * POST /api/audit/filtered
  * 
  * Main audit endpoint that:
- * 1. Runs Lighthouse once with all requested metrics
- * 2. Filters to only failing audits (score === 0 or null)
- * 3. Persists filtered results to /content/audits
- * 4. Returns filtered JSON (never raw Lighthouse data)
+ * 1. Checks cache if use-old-report is true (cache lookup by URL only)
+ * 2. Runs Lighthouse with ALL metrics (if not cached)
+ * 3. Filters to only failing audits (score === 0, null, or undefined)
+ * 4. Caches the Lighthouse result with ALL metrics for 1 week
+ * 5. Persists filtered results to /content/audits
+ * 6. Returns filtered JSON for requested metrics only
  * 
  * Request body:
  * {
  *   "url": "https://example.com",
- *   "metrics": ["accessibility", "seo", "performance", "best-practices"]
+ *   "metrics": ["accessibility", "seo"],  // Can request subset
+ *   "use-old-report": false  // Optional: use cached report if available
  * }
+ * 
+ * NOTE: Cache always stores ALL metrics, so any metric combination can use cached data
  */
 export async function POST(request: NextRequest) {
     try {
@@ -69,21 +75,49 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        console.log(`Starting audit for ${body.url} with metrics: ${body.metrics.join(', ')}`);
+        const useOldReport = body['use-old-report'] === true;
 
-        // Step 1: Run Lighthouse once (raw JSON is transient, in-memory only)
-        const lighthouseResult = await runLighthouse(body.url, body.metrics as MetricCategory[]);
+        // Step 1: Check cache if use-old-report is true
+        // Cache lookup is by URL only, then filtered for requested metrics
+        if (useOldReport) {
+            const cached = await getCachedReport(body.url, body.metrics as MetricCategory[]);
+            if (cached) {
+                console.log(`Using cached report for ${body.url}`);
 
-        // Step 2: Filter to only failing audits
+                // Still persist to /content/audits for consistency
+                await storeFilteredAudit(cached.filteredResult);
+
+                return NextResponse.json(cached.filteredResult, {
+                    status: 200,
+                    headers: { 'X-Cache-Status': 'HIT' }
+                });
+            }
+            console.log(`No cached report found for ${body.url}, running new audit`);
+        }
+
+        // Step 2: Run Lighthouse with ALL metrics (not just requested ones)
+        // This ensures we can cache and reuse for any metric combination
+        const allMetrics: MetricCategory[] = ['accessibility', 'seo', 'performance', 'best-practices'];
+        console.log(`Starting audit for ${body.url} with ALL metrics (will filter for: ${body.metrics.join(', ')})`);
+
+        const lighthouseResult = await runLighthouse(body.url, allMetrics);
+
+        // Step 3: Filter to only failing audits for the REQUESTED metrics
         const filteredResult = filterFailingAudits(lighthouseResult, body.metrics as MetricCategory[]);
 
-        // Step 3: Persist filtered results (raw JSON is discarded here)
+        // Step 4: Cache the FULL report with ALL metrics for 1 week
+        await cacheReport(body.url, lighthouseResult, filteredResult);
+
+        // Step 5: Persist filtered results (for requested metrics only)
         const filename = await storeFilteredAudit(filteredResult);
 
         console.log(`Audit complete. Stored as ${filename}. Found ${filteredResult.summary.totalFailing} failing audits.`);
 
-        // Step 4: Return filtered results
-        return NextResponse.json(filteredResult, { status: 200 });
+        // Step 6: Return filtered results for requested metrics
+        return NextResponse.json(filteredResult, {
+            status: 200,
+            headers: { 'X-Cache-Status': 'MISS' }
+        });
 
     } catch (error) {
         console.error('Audit failed:', error);

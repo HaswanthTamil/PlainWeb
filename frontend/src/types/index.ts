@@ -9,6 +9,7 @@ export type MetricCategory = 'accessibility' | 'seo' | 'performance' | 'best-pra
 export interface AuditRequest {
     url: string;
     metrics: MetricCategory[];
+    'use-old-report'?: boolean; // If true, use cached report if available (default: false)
 }
 
 // Individual audit item from Lighthouse
@@ -75,4 +76,15 @@ export interface StoredAudit {
     filename: string;
     timestamp: Date;
     url: string;
+}
+
+// Cache database record
+export interface CachedReport {
+    url: string;
+    metrics: MetricCategory[];
+    metricsKey: string; // Sorted metrics joined as string for lookup
+    lighthouseResult: LighthouseResult;
+    filteredResult: FilteredAuditResult;
+    createdAt: string; // ISO timestamp
+    expiresAt: string; // ISO timestamp (createdAt + 1 week)
 }
