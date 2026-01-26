@@ -1,0 +1,128 @@
+# Backend API Endpoints
+
+Base URL: `http://localhost:3000` (development)
+
+## POST /api/audit/filtered
+
+Run a Lighthouse audit and return only failing audits.
+
+**Request:**
+```json
+{
+  "url": "https://example.com",
+  "metrics": ["accessibility", "seo", "performance", "best-practices"]
+}
+```
+
+**Response:**
+```json
+{
+  "url": "https://example.com",
+  "timestamp": "2026-01-26T15:30:00.000Z",
+  "requestedMetrics": ["accessibility", "seo"],
+  "failingAudits": [
+    {
+      "id": "image-alt",
+      "title": "Image elements do not have [alt] attributes",
+      "description": "Informative elements should aim for short, descriptive alternate text...",
+      "score": 0,
+      "category": "accessibility"
+    }
+  ],
+  "summary": {
+    "totalFailing": 1,
+    "byCategory": {
+      "accessibility": 1,
+      "seo": 0,
+      "performance": 0,
+      "best-practices": 0
+    }
+  }
+}
+```
+
+---
+
+## POST /api/audit/dev-report
+
+Get a developer-friendly technical report with fix recommendations.
+
+**Request:** Same as `/api/audit/filtered`
+
+**Response:**
+```json
+{
+  "filteredAudits": { /* same as filtered endpoint */ },
+  "devReport": "# Developer Audit Report\n\n## What is wrong\n..."
+}
+```
+
+The `devReport` field contains markdown-formatted technical explanations including:
+- What is wrong (technical details)
+- Why it matters (impact on users/SEO)
+- How to fix it (code examples, best practices)
+
+---
+
+## POST /api/audit/client-report
+
+Get a client-friendly business-focused report.
+
+**Request:** Same as `/api/audit/filtered`
+
+**Response:**
+```json
+{
+  "filteredAudits": { /* same as filtered endpoint */ },
+  "clientReport": "# Website Audit Report\n\n## Executive Summary\n..."
+}
+```
+
+The `clientReport` field contains markdown-formatted non-technical explanations focusing on:
+- Business impact
+- User experience implications
+- Recommendations in simple terms
+
+---
+
+## Valid Metrics
+
+- `accessibility` - WCAG compliance and accessibility issues
+- `seo` - Search engine optimization
+- `performance` - Page load speed and performance
+- `best-practices` - Modern web standards and security
+
+---
+
+## Error Responses
+
+All endpoints return errors in this format:
+
+```json
+{
+  "error": "Error type",
+  "message": "Detailed error message"
+}
+```
+
+Common status codes:
+- `400` - Invalid request (bad URL, invalid metrics)
+- `500` - Server error (Lighthouse failed, storage error)
+
+---
+
+## Environment Variables
+
+- `GEMINI_API_KEY` (optional) - For AI-powered report generation
+  - If not set, structured fallback reports are returned
+  - Get your key from: https://makersuite.google.com/app/apikey
+
+---
+
+## Implementation Notes
+
+- Lighthouse runs exactly once per request
+- Raw Lighthouse JSON is never stored or returned
+- Only failing audits (score === 0 or null) are persisted
+- Audit files are stored in `/content/audits/` for 30 days
+- All routes use Node.js runtime (no Edge runtime)

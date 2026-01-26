@@ -1,0 +1,39 @@
+{
+  "url": "https://bytesbrush.in/",
+  "timestamp": "2026-01-26T11:00:53.036Z",
+  "requestedMetrics": [
+    "seo"
+  ],
+  "failingAudits": [
+    {
+      "id": "robots-txt",
+      "title": "robots.txt is valid",
+      "description": "If your robots.txt file is malformed, crawlers may not be able to understand how you want your website to be crawled or indexed. [Learn more about robots.txt](https://developer.chrome.com/docs/lighthouse/seo/invalid-robots-txt/).",
+      "score": null,
+      "category": "seo"
+    },
+    {
+      "id": "canonical",
+      "title": "Document has a valid `rel=canonical`",
+      "description": "Canonical links suggest which URL to show in search results. [Learn more about canonical links](https://developer.chrome.com/docs/lighthouse/seo/canonical/).",
+      "score": null,
+      "category": "seo"
+    },
+    {
+      "id": "structured-data",
+      "title": "Structured data is valid",
+      "description": "Run the [Structured Data Testing Tool](https://developers.google.com/search/docs/appearance/structured-data/) to validate structured data. [Learn more about Structured Data](https://developer.chrome.com/docs/lighthouse/seo/structured-data/).",
+      "score": null,
+      "category": "seo"
+    }
+  ],
+  "summary": {
+    "totalFailing": 3,
+    "byCategory": {
+      "accessibility": 0,
+      "seo": 3,
+      "performance": 0,
+      "best-practices": 0
+    }
+  }
+}
