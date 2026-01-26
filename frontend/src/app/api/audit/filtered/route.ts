@@ -3,6 +3,7 @@ import { runLighthouse } from '@/lib/lighthouse';
 import { filterFailingAudits } from '@/lib/filter';
 import { storeFilteredAudit } from '@/lib/storage';
 import { getCachedReport, cacheReport } from '@/lib/database';
+import { normalizeUrlForLighthouse } from '@/lib/url-utils';
 import { AuditRequest, MetricCategory } from '@/types';
 
 // Force Node.js runtime (required constraint)
@@ -19,6 +20,7 @@ export async function GET() {
  * POST /api/audit/filtered
  * 
  * Main audit endpoint that:
+ * 0. Normalizes the URL for consistent processing
  * 1. Checks cache if use-old-report is true (cache lookup by URL only)
  * 2. Runs Lighthouse with ALL metrics (if not cached)
  * 3. Filters to only failing audits (score === 0, null, or undefined)
@@ -54,9 +56,13 @@ export async function POST(request: NextRequest) {
             );
         }
 
+        // Normalize the URL before any processing
+        const normalizedUrl = normalizeUrlForLighthouse(body.url);
+        console.log(`Original URL: ${body.url}, Normalized: ${normalizedUrl}`);
+
         // Validate URL format
         try {
-            new URL(body.url);
+            new URL(normalizedUrl);
         } catch {
             return NextResponse.json(
                 { error: 'Invalid URL format' },
@@ -80,9 +86,9 @@ export async function POST(request: NextRequest) {
         // Step 1: Check cache if use-old-report is true
         // Cache lookup is by URL only, then filtered for requested metrics
         if (useOldReport) {
-            const cached = await getCachedReport(body.url, body.metrics as MetricCategory[]);
+            const cached = await getCachedReport(normalizedUrl, body.metrics as MetricCategory[]);
             if (cached) {
-                console.log(`Using cached report for ${body.url}`);
+                console.log(`Using cached report for ${normalizedUrl}`);
 
                 // Still persist to /content/audits for consistency
                 await storeFilteredAudit(cached.filteredResult);
@@ -92,21 +98,21 @@ export async function POST(request: NextRequest) {
                     headers: { 'X-Cache-Status': 'HIT' }
                 });
             }
-            console.log(`No cached report found for ${body.url}, running new audit`);
+            console.log(`No cached report found for ${normalizedUrl}, running new audit`);
         }
 
         // Step 2: Run Lighthouse with ALL metrics (not just requested ones)
         // This ensures we can cache and reuse for any metric combination
         const allMetrics: MetricCategory[] = ['accessibility', 'seo', 'performance', 'best-practices'];
-        console.log(`Starting audit for ${body.url} with ALL metrics (will filter for: ${body.metrics.join(', ')})`);
+        console.log(`Starting audit for ${normalizedUrl} with ALL metrics (will filter for: ${body.metrics.join(', ')})`);
 
-        const lighthouseResult = await runLighthouse(body.url, allMetrics);
+        const lighthouseResult = await runLighthouse(normalizedUrl, allMetrics);
 
         // Step 3: Filter to only failing audits for the REQUESTED metrics
         const filteredResult = filterFailingAudits(lighthouseResult, body.metrics as MetricCategory[]);
 
         // Step 4: Cache the FULL report with ALL metrics for 1 week
-        await cacheReport(body.url, lighthouseResult, filteredResult);
+        await cacheReport(normalizedUrl, lighthouseResult, filteredResult);
 
         // Step 5: Persist filtered results (for requested metrics only)
         const filename = await storeFilteredAudit(filteredResult);
